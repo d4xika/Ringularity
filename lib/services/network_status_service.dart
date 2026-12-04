@@ -35,6 +35,7 @@ class NetworkStatusService extends ChangeNotifier {
 
   /// Forces an immediate asynchronous ping to the backend, updating the global state.
   Future<bool> checkNow() async {
+    if (StorageService.isDemo) return true;
     final version = StorageService.revision;
     final alive = await _apiService.checkIfAlive();
     if (version != StorageService.revision) {

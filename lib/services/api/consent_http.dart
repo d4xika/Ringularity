@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:http/http.dart' as http;
 
 import '../user/consent_service.dart';
+import '../user/storage_service.dart';
 
 /// Central transport for backend requests requiring explicit, current consent.
 ///
@@ -43,6 +44,9 @@ class ConsentHttp {
     Map<String, String>? headers,
     String? body,
   }) async {
+    if (StorageService.isDemo) {
+      throw StateError('No backend access in demo mode');
+    }
     final consent = ConsentService.instance;
     final lease = consent.requireConsent();
     final client = http.Client();
