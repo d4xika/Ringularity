@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:ringularity/services/user/storage_service.dart';
 
 import '../../models/activity_model.dart';
 import '../../services/health/activity_service.dart';
@@ -226,6 +227,16 @@ class _ActivityViewState extends State<ActivityView> {
                       ),
                     ),
                     onPressed: () {
+                      if (StorageService.isDemo) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              "Recording needs a connected ring – not available in demo mode",
+                            ),
+                          ),
+                        );
+                        return;
+                      }
                       Navigator.push(
                         context,
                         MaterialPageRoute(

@@ -99,7 +99,7 @@ class _SettingsViewState extends State<SettingsView> {
 
   @override
   Widget build(BuildContext context) {
-    String deviceName = "Unknown Device";
+    String deviceName = StorageService.isDemo ? "Demo Ring" : "Unknown Device";
     if (_bleService.isConnected) {
       if (_bleService.currentDeviceName != null &&
           _bleService.currentDeviceName!.isNotEmpty) {
@@ -138,11 +138,12 @@ class _SettingsViewState extends State<SettingsView> {
               Text("Settings", style: AppTextStyles.title),
               const SizedBox(height: 30),
 
-              _bleService.isConnected
+              _bleService.displayConnected
                   ? DeviceCard(
                       deviceName: deviceName,
-                      batteryLevel: "${_bleService.batteryLevel}%",
+                      batteryLevel: "${_bleService.displayBatteryLevel}%",
                       onUnbind: () async {
+                        if (_blockedInDemo()) return;
                         await _bleService.unpairRing();
                       },
                       onEditFrequency: () => _showMonitoringSettings(),
@@ -227,6 +228,7 @@ class _SettingsViewState extends State<SettingsView> {
                       style: AppTextStyles.bodywhite,
                     ),
                     onPressed: () {
+                      if (_blockedInDemo()) return;
                       SecurityUpdateModal.show(context, _apiService);
                     },
                   ),
@@ -285,6 +287,10 @@ class _SettingsViewState extends State<SettingsView> {
               BigButton(
                 child: const Text("Logout", style: AppTextStyles.buttonLabel),
                 onPressed: () async {
+                  if (StorageService.isDemo) {
+                    await _exitDemo();
+                    return;
+                  }
                   await StorageService.deleteAll();
                   await _bleService.disconnect();
                   final alive = await _apiService.checkIfAlive();
@@ -303,6 +309,7 @@ class _SettingsViewState extends State<SettingsView> {
               const SizedBox(height: 20),
               TextButton.icon(
                 onPressed: () {
+                  if (_blockedInDemo()) return;
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (_) => const DeleteAccountScreen(),
@@ -320,6 +327,28 @@ class _SettingsViewState extends State<SettingsView> {
           ),
         ),
       ),
+    );
+  }
+
+  /// Shows a hint and returns true when an action needs a real account or ring.
+  bool _blockedInDemo() {
+    if (!StorageService.isDemo) return false;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text("Not available in demo mode")));
+    return true;
+  }
+
+  /// Leaves demo mode, discards all sample data and changes, and returns to the start screen.
+  Future<void> _exitDemo() async {
+    final session = StorageService.currentSession;
+    if (session != null) {
+      await StorageService.deleteAccountData(session);
+    }
+    if (!mounted) return;
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (context) => const StartScreen()),
     );
   }
 
@@ -362,6 +391,7 @@ class _SettingsViewState extends State<SettingsView> {
         ),
         onPressed: () async {
           FocusScope.of(context).unfocus();
+          if (_blockedInDemo()) return;
           final messenger = ScaffoldMessenger.of(context);
 
           final success = await _apiService.updateUser(_nameController.text);
@@ -382,6 +412,7 @@ class _SettingsViewState extends State<SettingsView> {
 
   /// Spawns a bottom sheet granting granular control over the background scanning intervals (HR, HRV, Stress) of the ring.
   void _showMonitoringSettings() {
+    if (_blockedInDemo()) return;
     showModalBottomSheet(
       context: context,
       backgroundColor: AppColors.cardBackground,
@@ -515,6 +546,7 @@ class _SettingsViewState extends State<SettingsView> {
 
   /// Triggers an immediate soft restart of the connected BLE peripheral hardware.
   void _showRebootConfirmation() {
+    if (_blockedInDemo()) return;
     ConfirmationSheet.show(
       context: context,
       title: "Reboot Device",
@@ -532,6 +564,7 @@ class _SettingsViewState extends State<SettingsView> {
 
   /// Instructs the connected BLE peripheral to wipe all local storage and revert to factory conditions.
   void _showFactoryResetConfirmation() {
+    if (_blockedInDemo()) return;
     ConfirmationSheet.show(
       context: context,
       title: "Factory Reset",
@@ -555,6 +588,7 @@ class _SettingsViewState extends State<SettingsView> {
   /// Requests the backend to generate a JSON export containing all historical data linked to the current user.
   void _startExportFlow() {
     if (_isExporting) return;
+    if (_blockedInDemo()) return;
 
     ConfirmationSheet.show(
       context: context,

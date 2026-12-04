@@ -191,6 +191,7 @@ class BleService extends ChangeNotifier with WidgetsBindingObserver {
 
   /// Starts discovery for the current account after previous scan and connection cleanup completes.
   Future<void> startScan() => StorageService.inSession(() async {
+    if (StorageService.isDemo) return;
     await _accountDisconnect;
     StorageService.requireSession();
     await _scanner.startScan();
@@ -201,6 +202,9 @@ class BleService extends ChangeNotifier with WidgetsBindingObserver {
 
   String get status => _connectionManager.status;
   bool get isConnected => _connectionManager.isConnected;
+
+  /// Connection state for display only; the demo account shows a simulated ring.
+  bool get displayConnected => isConnected || StorageService.isDemo;
   bool get isConnecting => _connectionManager.isConnecting;
   String? get currentDeviceId => _connectionManager.currentDeviceId;
   String? get currentDeviceName => _connectionManager.currentDeviceName;
@@ -222,6 +226,10 @@ class BleService extends ChangeNotifier with WidgetsBindingObserver {
 
   BleDataManager get dataManager => _dataManager;
   int get batteryLevel => _dataManager.batteryLevel;
+
+  /// Battery level for display only; the demo account shows a fixed simulated value.
+  int get displayBatteryLevel =>
+      StorageService.isDemo ? 76 : _dataManager.batteryLevel;
   int get heartRate => _dataManager.heartRate;
   String get heartRateTime => _dataManager.heartRateTime;
   int get stress => _dataManager.stress;
@@ -405,7 +413,7 @@ class BleService extends ChangeNotifier with WidgetsBindingObserver {
 
   /// Evaluates whether the system should silently attempt to reconnect to the most recent ring.
   void _checkAutoConnect() {
-    if (StorageService.currentSession == null) {
+    if (StorageService.currentSession == null || StorageService.isDemo) {
       return;
     }
     if (_connectionManager.isConnected ||
@@ -477,6 +485,7 @@ class BleService extends ChangeNotifier with WidgetsBindingObserver {
 
   /// Attaches the service layer to a physical device and executes initial handshake protocols.
   Future<void> connectToDevice(BluetoothDevice device) async {
+    if (StorageService.isDemo) return;
     return StorageService.inSession(() async {
       try {
         await _accountDisconnect;
@@ -1101,6 +1110,7 @@ class BleService extends ChangeNotifier with WidgetsBindingObserver {
 
   /// Prepares the ring to track high-fidelity data suitable for a workout session.
   Future<void> startActivity(ActivityType type) async {
+    if (StorageService.isDemo) return;
     return StorageService.inSession(() async {
       _isActivitySessionActive = true;
       notifyListeners();
