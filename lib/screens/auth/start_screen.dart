@@ -56,6 +56,7 @@ class _StartScreenState extends State<StartScreen> {
     Navigator.push(context, MaterialPageRoute(builder: (context) => screen));
   }
 
+  /// Prevents a second demo start while the sample data is being written.
   bool _startingDemo = false;
 
   /// Opens the app with local sample data; works offline and never contacts the backend or a ring.

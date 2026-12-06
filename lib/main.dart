@@ -16,6 +16,7 @@ import '../screens/animated_splash_screen.dart';
 import 'services/user/storage_service.dart';
 import 'services/user/consent_service.dart';
 import 'theme/app_colors.dart';
+import 'widgets/common/demo_mode_banner.dart';
 import 'widgets/privacy/consent_gate.dart';
 
 /// Resets application navigation after consent is granted again.
@@ -124,6 +125,8 @@ class SmartRingApp extends StatelessWidget {
         ),
         debugShowCheckedModeBanner: false,
         title: 'Ringularity',
+        builder: (context, child) =>
+            DemoModeBanner(child: child ?? const SizedBox.shrink()),
         home: const AnimatedSplashScreen(),
       ),
     );

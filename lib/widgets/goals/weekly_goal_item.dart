@@ -225,10 +225,8 @@ class WeeklyGoalItem extends StatelessWidget {
         }
       }
 
-      if (goal.unit.toLowerCase().contains("hour")) {
-        if (_isTimeUnit("minutes")) {
-          return totalValue / 60.0;
-        }
+      if (_isHourUnit(goal.unit)) {
+        return totalValue / 60.0;
       }
 
       return totalValue;
@@ -252,9 +250,16 @@ class WeeklyGoalItem extends StatelessWidget {
     }
   }
 
+  /// Whether the unit measures time, including the short "h" offered when creating a goal.
   bool _isTimeUnit(String unit) {
     final u = unit.toLowerCase();
-    return u.contains("min") || u.contains("hour") || u.contains("time");
+    return u.contains("min") || u.contains("time") || _isHourUnit(unit);
+  }
+
+  /// Whether the unit is hours, so activity minutes must be converted before comparing.
+  bool _isHourUnit(String unit) {
+    final u = unit.toLowerCase().trim();
+    return u == "h" || u.contains("hour");
   }
 
   bool _isDistanceUnit(String unit) {

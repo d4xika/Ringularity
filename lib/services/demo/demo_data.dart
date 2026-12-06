@@ -12,6 +12,7 @@ import '../user/storage_service.dart';
 /// vitals cache only keeps the last seven days. Nothing is read from or sent to
 /// the backend, and no ring is involved.
 class DemoData {
+  /// Not instantiable; all members are static.
   DemoData._();
 
   /// Number of past days with full sample data, in addition to today.
@@ -41,9 +42,13 @@ class DemoData {
     450,
   ];
 
-  /// Fixed daily goals of the demo account.
+  /// Daily step goal of the demo account.
   static const int _goalSteps = 8000;
+
+  /// Daily sleep goal of the demo account, in hours.
   static const double _goalSleep = 7.5;
+
+  /// Daily activity goal of the demo account, in minutes.
   static const int _goalActivity = 30;
 
   /// Replaces any previous demo data and opens the demo account.
@@ -121,7 +126,7 @@ class DemoData {
         {
           'id': 'demo-running',
           'activityType': 'Running',
-          'targetValue': 1.5,
+          'targetValue': 2.0,
           'unit': 'h',
         },
       ]),
@@ -267,9 +272,16 @@ class DemoData {
     };
   }
 
+  /// Ring code for light sleep.
   static const int _light = 2;
+
+  /// Ring code for deep sleep.
   static const int _deep = 3;
+
+  /// Ring code for REM sleep.
   static const int _rem = 4;
+
+  /// Ring code for awake phases, which do not count as sleep.
   static const int _awake = 5;
 
   /// Builds the night ending on [date] from roughly 90-minute sleep cycles.
@@ -445,41 +457,69 @@ class DemoData {
     [47.0786, 15.3961],
   ];
 
+  /// Minute of the day of [time] on [date], or 0 if [time] falls on another day.
   static int _minuteOfDay(DateTime time, DateTime date) =>
       _isSameDay(time, date) ? time.hour * 60 + time.minute : 0;
 
+  /// Whether both timestamps fall on the same calendar day.
   static bool _isSameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
 }
 
 /// One contiguous sleep stage of a demo night.
 class _DemoSleepStage {
+  /// When the stage begins.
   final DateTime start;
+
+  /// Sleep stage code as sent by the ring (2 light, 3 deep, 4 REM, 5 awake).
   final int stage;
+
+  /// Length of the stage in minutes.
   final int minutes;
 
+  /// Creates one sleep stage.
   const _DemoSleepStage(this.start, this.stage, this.minutes);
 }
 
 /// The sleep stages of one demo night and the time of waking up.
 class _DemoNight {
+  /// The night's stages in chronological order.
   final List<_DemoSleepStage> stages;
+
+  /// When the last stage ends.
   final DateTime wake;
 
+  /// Creates a night from its stages and wake-up time.
   const _DemoNight(this.stages, this.wake);
 }
 
 /// A sample workout serialized in the format of the local activity cache.
 class _DemoActivity {
+  /// Name of the matching `ActivityType`, e.g. `run`.
   final String type;
+
+  /// Local start time of the workout.
   final DateTime start;
+
+  /// Length of the workout.
   final Duration duration;
+
+  /// Average heart rate in bpm.
   final int avgHeartRate;
+
+  /// Steps counted during the workout.
   final int steps;
+
+  /// Distance of the GPS route in kilometres, or 0 without a route.
   final double distanceKm;
+
+  /// Heart rate samples in bpm, one every 15 seconds.
   final List<int> hrTrace;
+
+  /// GPS points in the format of `Position.toJson`, or null for indoor workouts.
   final List<Map<String, dynamic>>? route;
 
+  /// Creates a workout from already derived values.
   _DemoActivity._({
     required this.type,
     required this.start,
@@ -493,8 +533,9 @@ class _DemoActivity {
 
   /// Derives heart rate, steps, distance and timed GPS points from the activity's basics.
   ///
-  /// [cadence] is in steps per minute (zero for activities without steps), and
-  /// the route waypoints are repeated until they roughly fill the duration.
+  /// [cadence] is in steps per minute (zero for activities without steps). The
+  /// route waypoints are interpolated, and their timestamps are spread evenly
+  /// over the duration.
   factory _DemoActivity({
     required String type,
     required DateTime start,
