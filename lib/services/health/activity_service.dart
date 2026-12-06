@@ -78,6 +78,7 @@ class ActivityService extends AccountService {
     _activities.insert(0, activity);
     notifyListeners();
     await _saveToLocal();
+    if (StorageService.isDemo) return;
 
     try {
       StorageService.requireSession();
@@ -109,6 +110,7 @@ class ActivityService extends AccountService {
 
   /// Merges downloaded activities only while the original account session is valid.
   Future<int> _syncFromBackend(DateTime start, DateTime end) async {
+    if (StorageService.isDemo) return 0;
     try {
       final List<dynamic> remoteData = await _apiService.getActivities(
         start,
@@ -160,6 +162,7 @@ class ActivityService extends AccountService {
     _activities.removeAt(originalIndex);
     notifyListeners();
     await _saveToLocal();
+    if (StorageService.isDemo) return;
 
     try {
       StorageService.requireSession();

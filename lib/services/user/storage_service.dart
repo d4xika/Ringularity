@@ -154,6 +154,21 @@ class StorageService {
     });
   }
 
+  /// Account identifier reserved for the local demo mode; real backend IDs are positive.
+  static const demoUserId = '-1';
+
+  /// Whether the active session is the local demo account without backend or ring access.
+  static bool get isDemo => currentSession?.userId == demoUserId;
+
+  /// Starts the demo account in memory only, so a restart always returns to the start screen.
+  static void startDemoSession() {
+    _initialization = Future.value();
+    _authAttempt++;
+    final version = revision + 1;
+    currentSession = AccountSession(demoUserId, 'demo', version);
+    changes.value = version;
+  }
+
   /// Serializes secure-storage writes so later logout or login decisions take precedence.
   static Future<void> _enqueue(Future<void> Function() action) {
     final result = _writes.then((_) => action());

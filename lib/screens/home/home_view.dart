@@ -136,6 +136,9 @@ class _HomeViewState extends State<HomeView> {
                               ),
                             Consumer<NetworkStatusService>(
                               builder: (context, networkStatus, _) {
+                                if (StorageService.isDemo) {
+                                  return const SizedBox.shrink();
+                                }
                                 final isOffline = !networkStatus.isOnline;
                                 return IconButton(
                                   icon: Icon(
@@ -187,8 +190,8 @@ class _HomeViewState extends State<HomeView> {
                             ),
                             const SizedBox(width: 10),
                             BatteryIndicator(
-                              percentage: service.batteryLevel / 100.0,
-                              isConnected: service.isConnected,
+                              percentage: service.displayBatteryLevel / 100.0,
+                              isConnected: service.displayConnected,
                               onTap: widget.onNavigateToSettings,
                             ),
                           ],

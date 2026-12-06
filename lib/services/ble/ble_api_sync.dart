@@ -54,6 +54,7 @@ class BleApiSync extends AccountService {
     required BleDataManager dataManager,
   }) {
     if (StorageService.currentSession == null ||
+        StorageService.isDemo ||
         !ConsentService.instance.hasConsent) {
       return Future.value(false);
     }
@@ -104,6 +105,7 @@ class BleApiSync extends AccountService {
     required BleDataManager dataManager,
   }) {
     if (StorageService.currentSession == null ||
+        StorageService.isDemo ||
         !ConsentService.instance.hasConsent) {
       return Future.value(false);
     }
@@ -154,6 +156,7 @@ class BleApiSync extends AccountService {
     required BleDataManager dataManager,
   }) {
     if (StorageService.currentSession == null ||
+        StorageService.isDemo ||
         !ConsentService.instance.hasConsent) {
       return Future.value(false);
     }
