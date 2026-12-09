@@ -42,7 +42,7 @@ class ConsentService extends ChangeNotifier {
   static final instance = ConsentService._();
 
   /// Version of the displayed consent text; bump it when renewed acceptance is required.
-  static const textVersion = '2026-11-23.1';
+  static const textVersion = '2026-12-08.1';
   static const _storageKey = 'backend_consent';
 
   /// Creates the shared consent controller before local receipt initialization.

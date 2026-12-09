@@ -12,7 +12,7 @@ The privacy information and withdrawal action are available in Settings under **
 | Ring measurements, sleep data, timestamps and recorded activity details, including GPS routes where available | Account-specific local caches and Ringularity backend | History and synchronization |
 | Goals and daily summaries | Device preferences | Local progress display |
 | Login token and user ID | Platform secure storage on the device | Keeping the session |
-| Consent version and acceptance time | Account-specific device preferences | Recording the current choice |
+| Consent version, acceptance time and backend receipt time | Account-specific device preferences; PostgreSQL | Recording the current choice |
 | Map tile coordinates, zoom level, IP address, technical request information | OpenStreetMap Foundation tile servers | Displaying the selected map area |
 | Font requests, IP address and technical request information | Google font servers when fonts are not cached | Font delivery |
 | JSON export | Temporary device file; chosen recipient/app if shared | Export requested by the user |
@@ -30,3 +30,9 @@ Under **Settings → Delete account**, users confirm permanent deletion with the
 Account deletion does not erase measurements stored on the ring, caches on other devices, previously shared exports, provider logs or backups. The ring can be reset separately under **Device Management → Factory Reset**.
 
 The [account deletion test](account-deletion-test.md) documents the automated backend checks and their results for acceptance.
+
+## Responsible person and rights
+
+Katja Daxberger is the responsible person for this educational project. Privacy contact: katja.daxberger@edu.fh-joanneum.at.
+
+The in-app text describes consent under Articles 6(1)(a) and 9(2)(a) GDPR, voluntary provision, withdrawal, access, correction, erasure, restriction, portability and applicable objection rights. The [GDPR](https://eur-lex.europa.eu/eli/reg/2016/679/) remains the legal reference; this implementation is not a formal legal approval.

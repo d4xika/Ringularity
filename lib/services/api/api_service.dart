@@ -118,6 +118,17 @@ class ApiService extends ChangeNotifier {
     }
   }
 
+  Map<String, dynamic> _authenticationPayload(Map data) {
+    final consent = ConsentService.instance;
+    consent.requireConsent();
+    return {
+      ...Map<String, dynamic>.from(data),
+      'consent': true,
+      'consent_version': ConsentService.textVersion,
+      'consent_at': consent.acceptedAt!.toUtc().toIso8601String(),
+    };
+  }
+
   /// Sends a registration payload to the backend and logs the user in if successful.
   Future<dynamic> registerUser(Map<String, dynamic> data) async {
     final attempt = StorageService.beginAuthentication();
@@ -128,7 +139,7 @@ class ApiService extends ChangeNotifier {
       final response = await ConsentHttp.post(
         Uri.parse('$_baseUrl/users/register'),
         headers: {'Content-Type': 'application/json'},
-        body: jsonEncode(data),
+        body: jsonEncode(_authenticationPayload(data)),
       ).timeout(const Duration(seconds: 5));
 
       await _handleAuthResponse(response, attempt, version);
@@ -148,7 +159,7 @@ class ApiService extends ChangeNotifier {
       final response = await ConsentHttp.post(
         Uri.parse('$_baseUrl/users/login'),
         headers: {'Content-Type': 'application/json'},
-        body: jsonEncode(data),
+        body: jsonEncode(_authenticationPayload(data)),
       ).timeout(const Duration(seconds: 5));
 
       await _handleAuthResponse(response, attempt, version);
@@ -248,7 +259,7 @@ class ApiService extends ChangeNotifier {
       final response = await ConsentHttp.post(
         Uri.parse('$_baseUrl/users/authorize'),
         headers: {'Content-Type': 'application/json'},
-        body: jsonEncode(data),
+        body: jsonEncode(_authenticationPayload(data)),
       ).timeout(const Duration(seconds: 5));
 
       await _handleAuthResponse(response, attempt, version);
