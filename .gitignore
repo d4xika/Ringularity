@@ -62,6 +62,7 @@ test
 !backend/test/
 backend/test/*
 !backend/test/account_deletion_test.rb
+!backend/test/backend_consent_test.rb
 
 *.DS_Store
 **/.env
